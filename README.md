@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # FullTime — every football match in one board
 
 A matchday SaaS dashboard: live scores, fixtures, results, competitions and league tables for
@@ -104,3 +105,6 @@ test/                 node:test suite
 
 - Run [`supabase/schema.sql`](supabase/schema.sql) in your Supabase SQL Editor and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (or `SUPABASE_URL` / `SUPABASE_ANON_KEY`) to enable login, signup, and cloud sync.
 - Competition/team lists in demo mode come from `server/data/catalog.ts`.
+=======
+# final-fooTBALL
+>>>>>>> origin/main
