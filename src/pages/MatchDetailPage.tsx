@@ -496,15 +496,30 @@ export default function MatchDetailPage() {
                   <span>{lineup?.formation ?? ''}</span>
                 </div>
                 {lineup?.coach && <p className="lineup-col__coach">Manager: {lineup.coach}</p>}
+                <p className="lineup-col__subhead">Starting XI</p>
                 <ul className="lineup-list">
                   {(lineup?.startXI ?? []).map((p, idx) => (
-                    <li key={`${team.id}-${p.name}-${idx}`}>
+                    <li key={`${team.id}-xi-${p.name}-${idx}`}>
                       <span className="lineup-list__num">{p.number ?? '–'}</span>
                       <span className="lineup-list__name">{p.name}</span>
                       <span className="lineup-list__pos">{p.pos ?? ''}</span>
                     </li>
                   ))}
                 </ul>
+                {(lineup?.substitutes?.length ?? 0) > 0 && (
+                  <>
+                    <p className="lineup-col__subhead">Substitutes</p>
+                    <ul className="lineup-list lineup-list--subs">
+                      {(lineup?.substitutes ?? []).map((p, idx) => (
+                        <li key={`${team.id}-sub-${p.name}-${idx}`}>
+                          <span className="lineup-list__num">{p.number ?? '–'}</span>
+                          <span className="lineup-list__name">{p.name}</span>
+                          <span className="lineup-list__pos">{p.pos ?? ''}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </div>
             ))}
           </div>

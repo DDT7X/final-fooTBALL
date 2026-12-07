@@ -2015,3 +2015,16 @@ select {
 .table tbody tr.is-favourite-row {
   background: rgba(200, 255, 77, 0.06);
 }
+
+.lineup-col__subhead {
+  margin: 12px 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.lineup-list--subs {
+  opacity: 0.88;
+}
