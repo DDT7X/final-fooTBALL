@@ -64,7 +64,6 @@ export default function MatchCard({ match }: { match: Match }) {
 
       <div className="match-card__foot">
         <span className="match-card__venue">{match.venue ?? 'Premier League'}</span>
-        <span className="match-card__cta">Stats & probability →</span>
       </div>
     </article>
   );
