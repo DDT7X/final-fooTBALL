@@ -3,6 +3,20 @@ import type { FootballProvider } from './providers/types.js';
 export interface AgentAction {
   label: string;
   to: string;
+  type?: 'navigate' | 'follow' | 'unfollow';
+  teamId?: number;
+  teamName?: string;
+}
+
+export interface AgentHistoryItem {
+  role: 'user' | 'agent';
+  text: string;
+}
+
+export interface AgentContext {
+  matchId?: string;
+  path?: string;
+  history?: AgentHistoryItem[];
 }
 
 export interface AgentResponse {
@@ -279,7 +293,41 @@ async function runLocalAgent(
     [/\bipswich\b/i, 'ipswich'],
     [/\bcoventry\b/i, 'coventry'],
   ];
-  const matchedAlias = CLUB_ALIASES.find(([re]) => re.test(prompt))?.[1];
+  const matchedAlias =
+    CLUB_ALIASES.find(([re]) => re.test(prompt))?.[1] ??
+    (context?.history
+      ?.slice(-4)
+      .reverse()
+      .map((h) => CLUB_ALIASES.find(([re]) => re.test(h.text))?.[1])
+      .find(Boolean));
+
+  // 0. Follow / Unfollow club app action
+  const wantsFollow = /\b(follow|add\s+to\s+favou?rites?|star)\b/i.test(prompt);
+  const wantsUnfollow = /\b(unfollow|remove\s+from\s+favou?rites?|unstar)\b/i.test(prompt);
+  if ((wantsFollow || wantsUnfollow) && matchedAlias) {
+    const standings = await provider.getStandings();
+    toolsUsed.push('get_standings');
+    const row = standings.rows.find((r) => r.team.name.toLowerCase().includes(matchedAlias));
+    if (row) {
+      const isUnfollow = wantsUnfollow;
+      return {
+        reply: isUnfollow
+          ? `Removed ${row.team.name} from your favourites.`
+          : `Added ${row.team.name} to your favourites.`,
+        toolsUsed,
+        actions: [
+          {
+            label: isUnfollow ? `Unfollow ${row.team.shortName}` : `★ Follow ${row.team.shortName}`,
+            to: `/?club=${row.team.id}`,
+            type: isUnfollow ? 'unfollow' : 'follow',
+            teamId: row.team.id,
+            teamName: row.team.name,
+          },
+        ],
+        mode: 'local-agent',
+      };
+    }
+  }
 
   // 1. Position / Table / Standings query (supports specific team position!)
   if (q.includes('position') || q.includes('rank') || q.includes('table') || q.includes('standing') || q.includes('title') || q.includes('relegation')) {

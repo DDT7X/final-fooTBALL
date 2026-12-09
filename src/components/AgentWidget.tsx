@@ -1,13 +1,22 @@
 import { useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
+import { useFollowing } from '../lib/following';
+
+interface AgentActionItem {
+  label: string;
+  to: string;
+  type?: 'navigate' | 'follow' | 'unfollow';
+  teamId?: number;
+  teamName?: string;
+}
 
 interface AgentMessage {
   id: string;
   role: 'user' | 'agent';
   text: string;
   toolsUsed?: string[];
-  actions?: Array<{ label: string; to: string }>;
+  actions?: AgentActionItem[];
 }
 
 const QUICK_PROMPTS = [
@@ -29,6 +38,7 @@ export default function AgentWidget() {
   ]);
   const navigate = useNavigate();
   const location = useLocation();
+  const { isFollowing, toggle } = useFollowing();
   const matchMatch = location.pathname.match(/^\/match\/([^/]+)$/);
   const currentMatchId = matchMatch ? decodeURIComponent(matchMatch[1]) : undefined;
 
@@ -46,7 +56,19 @@ export default function AgentWidget() {
     setBusy(true);
 
     try {
-      const res = await api.agent(trimmed, { matchId: currentMatchId, path: location.pathname });
+      const history = messages.slice(-6).map((m) => ({ role: m.role, text: m.text }));
+      const res = await api.agent(trimmed, {
+        matchId: currentMatchId,
+        path: location.pathname,
+        history,
+      });
+      for (const act of res.actions) {
+        if (act.type === 'follow' && act.teamId && !isFollowing(act.teamId)) {
+          toggle(act.teamId);
+        } else if (act.type === 'unfollow' && act.teamId && isFollowing(act.teamId)) {
+          toggle(act.teamId);
+        }
+      }
       setMessages((prev) => [
         ...prev,
         {

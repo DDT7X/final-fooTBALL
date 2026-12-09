@@ -179,7 +179,15 @@ export function createApp() {
       }
       const matchId = typeof req.body?.matchId === 'string' ? req.body.matchId : undefined;
       const pathName = typeof req.body?.path === 'string' ? req.body.path : undefined;
-      const result = await runFootballAgent(prompt, provider, { matchId, path: pathName });
+      const history = Array.isArray(req.body?.history)
+        ? req.body.history
+            .filter(
+              (h: unknown): h is { role: 'user' | 'agent'; text: string } =>
+                Boolean(h && typeof h === 'object' && 'role' in h && 'text' in h),
+            )
+            .slice(-6)
+        : undefined;
+      const result = await runFootballAgent(prompt, provider, { matchId, path: pathName, history });
       res.setHeader('Cache-Control', 'no-store');
       res.json(result);
     } catch (error) {

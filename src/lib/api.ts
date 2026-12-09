@@ -42,7 +42,15 @@ export const api = {
   standings: (signal?: AbortSignal) => getJson<StandingsResponse>('/api/standings', signal),
   leaders: (signal?: AbortSignal) => getJson<LeadersResponse>('/api/leaders', signal),
 
-  agent: async (prompt: string, context?: { matchId?: string; path?: string }, signal?: AbortSignal) => {
+  agent: async (
+    prompt: string,
+    context?: {
+      matchId?: string;
+      path?: string;
+      history?: Array<{ role: 'user' | 'agent'; text: string }>;
+    },
+    signal?: AbortSignal,
+  ) => {
     const response = await fetch('/api/agent', {
       method: 'POST',
       signal,
@@ -55,7 +63,13 @@ export const api = {
     return (await response.json()) as {
       reply: string;
       toolsUsed: string[];
-      actions: Array<{ label: string; to: string }>;
+      actions: Array<{
+        label: string;
+        to: string;
+        type?: 'navigate' | 'follow' | 'unfollow';
+        teamId?: number;
+        teamName?: string;
+      }>;
       mode: 'gemini' | 'local-agent';
     };
   },

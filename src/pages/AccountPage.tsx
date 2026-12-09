@@ -1,28 +1,33 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { Team } from '../../shared/types';
+import type { Match, Team } from '../../shared/types';
 import TeamBadge from '../components/TeamBadge';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useFollowing } from '../lib/following';
+import { usePredictions } from '../lib/predictions';
 
 export default function AccountPage() {
   const { user, signOut } = useAuth();
   const { following, isFollowing, toggle, loading, syncing, syncError, cloudSynced } = useFollowing();
+  const { predictions } = usePredictions();
   const [clubs, setClubs] = useState<Team[]>([]);
+  const [matchesById, setMatchesById] = useState<Record<string, Match>>({});
   const [loadingClubs, setLoadingClubs] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
-    api
-      .standings(controller.signal)
-      .then((res) => {
+    Promise.all([api.standings(controller.signal), api.matches(undefined, controller.signal)])
+      .then(([standingsRes, matchesRes]) => {
         if (controller.signal.aborted) return;
-        const sorted = res.rows.map((r) => r.team).sort((a, b) => a.name.localeCompare(b.name));
+        const sorted = standingsRes.rows.map((r) => r.team).sort((a, b) => a.name.localeCompare(b.name));
         setClubs(sorted);
+        const map: Record<string, Match> = {};
+        for (const m of matchesRes.matches) map[m.id] = m;
+        setMatchesById(map);
       })
       .catch(() => {
-        /* fallback if standings unavailable */
+        /* fallback if unavailable */
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoadingClubs(false);
@@ -38,6 +43,17 @@ export default function AccountPage() {
       : null;
 
   const favouriteClubs = clubs.filter((club) => isFollowing(club.id));
+  const predictionList = Object.values(predictions);
+  let settled = 0;
+  let correct = 0;
+  for (const pred of predictionList) {
+    const m = matchesById[pred.matchId];
+    if (!m || m.status !== 'finished' || m.score.home === null || m.score.away === null) continue;
+    settled += 1;
+    const outcome = m.score.home > m.score.away ? 'home' : m.score.away > m.score.home ? 'away' : 'draw';
+    if (pred.pick === outcome) correct += 1;
+  }
+  const accuracyPct = settled > 0 ? `${Math.round((correct / settled) * 100)}%` : '—';
 
   return (
     <section className="page">
@@ -70,6 +86,12 @@ export default function AccountPage() {
         <div className="auth-stat">
           <span className="auth-stat__label">Favourite clubs</span>
           <strong className="auth-stat__value">{loading || syncing ? 'Syncing…' : following.length}</strong>
+        </div>
+        <div className="auth-stat">
+          <span className="auth-stat__label">Prediction accuracy</span>
+          <strong className="auth-stat__value">
+            {accuracyPct} {settled > 0 ? `(${correct}/${settled})` : `(${predictionList.length} picks)`}
+          </strong>
         </div>
         <div className="auth-stat">
           <span className="auth-stat__label">Database sync</span>

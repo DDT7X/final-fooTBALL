@@ -4,6 +4,7 @@ import Header from './components/Header';
 import AgentWidget from './components/AgentWidget';
 import { AuthProvider, useAuth } from './lib/auth';
 import { FollowingProvider } from './lib/following';
+import { PredictionsProvider } from './lib/predictions';
 
 const MatchesPage = lazy(() => import('./pages/MatchesPage'));
 const MatchDetailPage = lazy(() => import('./pages/MatchDetailPage'));
@@ -59,18 +60,20 @@ export default function App() {
   return (
     <AuthProvider>
       <FollowingProvider>
-        <div className="app">
-          <Header />
-          <main className="main">
-            <Suspense fallback={<PageFallback />}>
-              <AppRoutes />
-            </Suspense>
-          </main>
-          <footer className="footer">
-            <span>FullTime — Premier League Hub</span>
-            <span className="footer__meta">Past, upcoming and live Premier League matches, probabilities & statistics.</span>
-          </footer>
-        </div>
+        <PredictionsProvider>
+          <div className="app">
+            <Header />
+            <main className="main">
+              <Suspense fallback={<PageFallback />}>
+                <AppRoutes />
+              </Suspense>
+            </main>
+            <footer className="footer">
+              <span>FullTime — Premier League Hub</span>
+              <span className="footer__meta">Past, upcoming and live Premier League matches, probabilities & statistics.</span>
+            </footer>
+          </div>
+        </PredictionsProvider>
       </FollowingProvider>
     </AuthProvider>
   );

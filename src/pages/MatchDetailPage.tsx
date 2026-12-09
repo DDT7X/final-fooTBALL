@@ -5,6 +5,7 @@ import { ProviderNotice } from '../components/MatchCard';
 import TeamBadge from '../components/TeamBadge';
 import { api } from '../lib/api';
 import { useFollowing } from '../lib/following';
+import { usePredictions } from '../lib/predictions';
 import { eventIcon, kickoffTime, longDate, shortDate, statusText } from '../lib/format';
 import { useLivePolling } from '../lib/useLivePolling';
 
@@ -64,6 +65,7 @@ export default function MatchDetailPage() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<DetailTab>('overview');
   const { isFollowing, toggle, loading: followingLoading } = useFollowing();
+  const { getPick, setPick, loading: predictionsLoading } = usePredictions();
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -140,6 +142,15 @@ export default function MatchDetailPage() {
   const hasH2H = Boolean(match.headToHead?.matches.length);
   const hasLeaders = Boolean(match.leaders?.home?.items.length || match.leaders?.away?.items.length);
   const commentary = match.commentary ?? [];
+  const currentPick = getPick(match.id);
+  const actualOutcome =
+    match.status === 'finished' && match.score.home !== null && match.score.away !== null
+      ? match.score.home > match.score.away
+        ? 'home'
+        : match.score.away > match.score.home
+          ? 'away'
+          : 'draw'
+      : null;
 
   const tabs: Array<{ id: DetailTab; label: string }> = [
     { id: 'overview', label: 'Overview & Stats' },
@@ -331,6 +342,42 @@ export default function MatchDetailPage() {
               </div>
             </section>
           )}
+
+          <section className="panel" aria-label="Your match prediction">
+            <header className="panel__head">
+              <h2>Your prediction</h2>
+              <span>
+                {actualOutcome && currentPick
+                  ? currentPick === actualOutcome
+                    ? 'Correct ✓'
+                    : 'Missed ✕'
+                  : currentPick
+                    ? 'Saved to your account'
+                    : match.status === 'scheduled'
+                      ? 'Pick before kickoff'
+                      : 'Match started'}
+              </span>
+            </header>
+            <div className="segmented" role="group" aria-label="Pick match winner">
+              {(
+                [
+                  { id: 'home', label: `${match.home.shortName} Win` },
+                  { id: 'draw', label: 'Draw' },
+                  { id: 'away', label: `${match.away.shortName} Win` },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className={currentPick === opt.id ? 'segmented__item is-active' : 'segmented__item'}
+                  disabled={predictionsLoading || match.status !== 'scheduled'}
+                  onClick={() => setPick(match.id, opt.id, match.home.name, match.away.name)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </section>
 
           <section className="panel" aria-label="Match statistics">
             <header className="panel__head">

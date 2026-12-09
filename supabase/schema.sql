@@ -91,3 +91,46 @@ create policy "Users can unfollow teams"
   using (auth.uid() = user_id);
 
 notify pgrst, 'reload schema';
+
+-- 3. Per-user match predictions table (uses the same user_id)
+create table if not exists public.user_match_predictions (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  match_id text not null,
+  pick text not null check (pick in ('home', 'draw', 'away')),
+  home_name text,
+  away_name text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, match_id)
+);
+
+grant select, insert, update, delete on table public.user_match_predictions to authenticated;
+
+alter table public.user_match_predictions enable row level security;
+
+drop policy if exists "Users can view their predictions" on public.user_match_predictions;
+create policy "Users can view their predictions"
+  on public.user_match_predictions
+  for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Users can insert their predictions" on public.user_match_predictions;
+create policy "Users can insert their predictions"
+  on public.user_match_predictions
+  for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can update their predictions" on public.user_match_predictions;
+create policy "Users can update their predictions"
+  on public.user_match_predictions
+  for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "Users can delete their predictions" on public.user_match_predictions;
+create policy "Users can delete their predictions"
+  on public.user_match_predictions
+  for delete
+  using (auth.uid() = user_id);
+
+notify pgrst, 'reload schema';
