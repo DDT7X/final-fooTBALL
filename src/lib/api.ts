@@ -1,5 +1,6 @@
 import type {
   HealthResponse,
+  LeadersResponse,
   MatchResponse,
   MatchesResponse,
   PublicConfigResponse,
@@ -39,4 +40,23 @@ export const api = {
     getJson<MatchResponse>(`/api/matches/${encodeURIComponent(id)}`, signal),
 
   standings: (signal?: AbortSignal) => getJson<StandingsResponse>('/api/standings', signal),
+  leaders: (signal?: AbortSignal) => getJson<LeadersResponse>('/api/leaders', signal),
+
+  agent: async (prompt: string, context?: { matchId?: string; path?: string }, signal?: AbortSignal) => {
+    const response = await fetch('/api/agent', {
+      method: 'POST',
+      signal,
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ prompt, ...context }),
+    });
+    if (!response.ok) {
+      throw new Error(`Agent request failed (${response.status})`);
+    }
+    return (await response.json()) as {
+      reply: string;
+      toolsUsed: string[];
+      actions: Array<{ label: string; to: string }>;
+      mode: 'gemini' | 'local-agent';
+    };
+  },
 };

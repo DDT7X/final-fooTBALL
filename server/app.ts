@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PREMIER_LEAGUE, PREMIER_LEAGUE_ID } from '../shared/leagues.js';
 import type { Match, MatchStatus } from '../shared/types.js';
+import { runFootballAgent } from './agent.js';
 import { getProvider } from './providers/index.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -149,6 +150,38 @@ export function createApp() {
         seasonName: result.seasonName,
         rows: result.rows,
       });
+    } catch (error) {
+      fail(res, error);
+    }
+  });
+
+  app.get('/api/leaders', async (_req: Request, res: Response) => {
+    try {
+      const result = await provider.getLeaders();
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.json({
+        provider: provider.name,
+        league: result.league,
+        seasonName: result.seasonName,
+        categories: result.categories,
+      });
+    } catch (error) {
+      fail(res, error);
+    }
+  });
+
+  app.post('/api/agent', async (req: Request, res: Response) => {
+    try {
+      const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
+      if (!prompt) {
+        res.status(400).json({ error: 'A prompt string is required' });
+        return;
+      }
+      const matchId = typeof req.body?.matchId === 'string' ? req.body.matchId : undefined;
+      const pathName = typeof req.body?.path === 'string' ? req.body.path : undefined;
+      const result = await runFootballAgent(prompt, provider, { matchId, path: pathName });
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(result);
     } catch (error) {
       fail(res, error);
     }

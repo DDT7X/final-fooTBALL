@@ -19,11 +19,12 @@ import type {
 } from '../../shared/types.js';
 import { buildFallbackStatistics, computeMatchProbabilities, statPairPct } from '../analytics.js';
 import { cached } from '../cache.js';
-import type { FootballProvider, StandingsResult } from './types.js';
+import type { FootballProvider, LeadersResult, StandingsResult } from './types.js';
 
 const SCOREBOARD_URL = 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard';
 const SUMMARY_URL = 'https://site.web.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary';
 const STANDINGS_URL = 'https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings';
+const LEADERS_URL = 'https://site.web.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics';
 
 const LIVE_TTL_MS = 25_000;
 const CALENDAR_DAY_TTL_MS = 10 * 60_000;
@@ -824,6 +825,47 @@ export const espnProvider: FootballProvider = {
         },
         seasonName: child?.name,
         rows,
+      };
+    });
+  },
+
+  async getLeaders(): Promise<LeadersResult> {
+    interface EspnLeadersResponse {
+      season?: { displayName?: string; year?: number };
+      stats?: Array<{
+        displayName?: string;
+        leaders?: Array<{
+          value?: number;
+          displayValue?: string;
+          athlete?: {
+            displayName?: string;
+            team?: { displayName?: string; logos?: Array<{ href?: string }> };
+          };
+        }>;
+      }>;
+    }
+
+    return cached('espn:pl:leaders', STANDINGS_TTL_MS, async () => {
+      const payload = await fetchJson<EspnLeadersResponse>(LEADERS_URL);
+      const categories = (payload.stats ?? []).slice(0, 4).map((cat) => ({
+        name: cat.displayName ?? 'Leaders',
+        players: (cat.leaders ?? []).slice(0, 15).map((entry, idx) => ({
+          rank: idx + 1,
+          name: entry.athlete?.displayName ?? 'Player',
+          teamName: entry.athlete?.team?.displayName,
+          teamLogo: entry.athlete?.team?.logos?.[0]?.href,
+          value: Number(entry.value ?? 0),
+          summary: entry.displayValue ?? '',
+        })),
+      }));
+
+      return {
+        league: {
+          ...PREMIER_LEAGUE,
+          season: payload.season?.year,
+        },
+        seasonName: payload.season?.displayName,
+        categories,
       };
     });
   },

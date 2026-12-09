@@ -2028,3 +2028,138 @@ select {
 .lineup-list--subs {
   opacity: 0.88;
 }
+
+/* ---------- AI Agent widget ---------- */
+.agent-dock {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+}
+
+.agent-fab {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  padding: 11px 18px;
+}
+
+.agent-panel {
+  width: min(380px, calc(100vw - 28px));
+  max-height: 540px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.agent-panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.agent-panel__head strong {
+  display: block;
+  font-size: 14px;
+}
+
+.agent-panel__head span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.agent-panel__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.agent-msg {
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.agent-msg p {
+  margin: 0;
+}
+
+.agent-msg--user {
+  align-self: flex-end;
+  max-width: 85%;
+  background: var(--accent-soft);
+  border: 1px solid rgba(200, 255, 77, 0.3);
+}
+
+.agent-msg--agent {
+  align-self: flex-start;
+  max-width: 95%;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--line);
+}
+
+.agent-msg__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.agent-tool-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(200, 255, 77, 0.1);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.agent-msg__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.agent-panel__quick {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border-top: 1px solid var(--line);
+}
+
+.agent-panel__quick .chip {
+  white-space: nowrap;
+  font-size: 11.5px;
+  padding: 5px 10px;
+}
+
+.agent-panel__form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.agent-panel__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 13px;
+}

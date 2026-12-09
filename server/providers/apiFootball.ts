@@ -11,7 +11,7 @@ import type {
 } from '../../shared/types.js';
 import { buildFallbackStatistics, computeMatchProbabilities, statPairPct } from '../analytics.js';
 import { cached } from '../cache.js';
-import type { FootballProvider, StandingsResult } from './types.js';
+import type { FootballProvider, LeadersResult, StandingsResult } from './types.js';
 
 const DEFAULT_BASE_URL = 'https://v3.football.api-sports.io';
 const LIVE_TTL_MS = 30_000;
@@ -506,5 +506,12 @@ export const apiFootballProvider: FootballProvider = {
         rows,
       };
     });
+  },
+
+  async getLeaders(): Promise<LeadersResult> {
+    return {
+      league: PREMIER_LEAGUE,
+      categories: [],
+    };
   },
 };

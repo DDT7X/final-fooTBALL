@@ -12,7 +12,7 @@ import type {
 } from '../../shared/types.js';
 import { buildFallbackStatistics, computeMatchProbabilities } from '../analytics.js';
 import { PREMIER_LEAGUE_CLUBS, PREMIER_LEAGUE_META, type PremierLeagueClub } from '../data/catalog.js';
-import type { FootballProvider, StandingsResult } from './types.js';
+import type { FootballProvider, LeadersResult, StandingsResult } from './types.js';
 
 const FIRST_NAMES = [
   'Bukayo', 'Cole', 'Mohamed', 'Erling', 'Bruno', 'Declan', 'Phil', 'Alexander',
@@ -537,5 +537,30 @@ export const demoProvider: FootballProvider = {
 
   async getStandings() {
     return generateDemoStandings();
+  },
+
+  async getLeaders(): Promise<LeadersResult> {
+    return {
+      league: premierLeagueInfo(),
+      seasonName: 'Demo Premier League',
+      categories: [
+        {
+          name: 'Goals',
+          players: [
+            { rank: 1, name: 'Erling Haaland', teamName: 'Manchester City', value: 14, summary: 'Matches: 14, Goals: 14' },
+            { rank: 2, name: 'Mohamed Salah', teamName: 'Liverpool', value: 11, summary: 'Matches: 14, Goals: 11' },
+            { rank: 3, name: 'Bukayo Saka', teamName: 'Arsenal', value: 9, summary: 'Matches: 14, Goals: 9' },
+          ],
+        },
+        {
+          name: 'Assists',
+          players: [
+            { rank: 1, name: 'Declan Rice', teamName: 'Arsenal', value: 7, summary: 'Matches: 14, Assists: 7' },
+            { rank: 2, name: 'Cole Palmer', teamName: 'Chelsea', value: 6, summary: 'Matches: 14, Assists: 6' },
+            { rank: 3, name: 'Bruno Fernandes', teamName: 'Manchester United', value: 5, summary: 'Matches: 14, Assists: 5' },
+          ],
+        },
+      ],
+    };
   },
 };

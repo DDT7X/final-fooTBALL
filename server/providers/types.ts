@@ -1,9 +1,15 @@
-import type { League, Match, ProviderName, StandingsRow } from '../../shared/types.js';
+import type { League, Match, ProviderName, SeasonLeaderCategory, StandingsRow } from '../../shared/types.js';
 
 export interface StandingsResult {
   league: League;
   seasonName?: string;
   rows: StandingsRow[];
+}
+
+export interface LeadersResult {
+  league: League;
+  seasonName?: string;
+  categories: SeasonLeaderCategory[];
 }
 
 export interface FootballProvider {
@@ -14,4 +20,6 @@ export interface FootballProvider {
   getMatch(id: string): Promise<Match | null>;
   /** Returns the current Premier League standings table. */
   getStandings(): Promise<StandingsResult>;
+  /** Returns Premier League season player leaders (Top Scorers, Assists). */
+  getLeaders(): Promise<LeadersResult>;
 }

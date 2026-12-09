@@ -1,12 +1,14 @@
 import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Header from './components/Header';
+import AgentWidget from './components/AgentWidget';
 import { AuthProvider, useAuth } from './lib/auth';
 import { FollowingProvider } from './lib/following';
 
 const MatchesPage = lazy(() => import('./pages/MatchesPage'));
 const MatchDetailPage = lazy(() => import('./pages/MatchDetailPage'));
 const TablePage = lazy(() => import('./pages/TablePage'));
+const LeadersPage = lazy(() => import('./pages/LeadersPage'));
 const AccountPage = lazy(() => import('./pages/AccountPage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 
@@ -39,13 +41,17 @@ function AppRoutes() {
   }
 
   return (
-    <Routes>
-      <Route path="/" element={<MatchesPage />} />
-      <Route path="/table" element={<TablePage />} />
-      <Route path="/match/:id" element={<MatchDetailPage />} />
-      <Route path="/account" element={<AccountPage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <Routes>
+        <Route path="/" element={<MatchesPage />} />
+        <Route path="/table" element={<TablePage />} />
+        <Route path="/leaders" element={<LeadersPage />} />
+        <Route path="/match/:id" element={<MatchDetailPage />} />
+        <Route path="/account" element={<AccountPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <AgentWidget />
+    </>
   );
 }
 

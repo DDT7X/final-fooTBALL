@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { Match, MatchesResponse } from '../../shared/types';
 import MatchCard, { ProviderNotice } from '../components/MatchCard';
 import { api, type MatchFilter } from '../lib/api';
@@ -19,9 +20,10 @@ function localDayKey(iso: string): string {
 }
 
 export default function MatchesPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [filter, setFilter] = useState<MatchFilter>('all');
   const [onlyFavourites, setOnlyFavourites] = useState(false);
-  const [selectedClub, setSelectedClub] = useState<string>('all');
+  const [selectedClub, setSelectedClub] = useState<string>(() => searchParams.get('club') ?? 'all');
   const [selectedDay, setSelectedDay] = useState<string>('all');
   const [query, setQuery] = useState('');
   const [data, setData] = useState<MatchesResponse | null>(null);
@@ -146,6 +148,9 @@ export default function MatchesPage() {
     setSelectedClub('all');
     setSelectedDay('all');
     setQuery('');
+    if (searchParams.has('club')) {
+      setSearchParams({}, { replace: true });
+    }
   };
 
   return (

@@ -45,6 +45,9 @@ export default function Header() {
             <NavLink to="/table" className={({ isActive }) => (isActive ? 'nav__link is-active' : 'nav__link')}>
               Table
             </NavLink>
+            <NavLink to="/leaders" className={({ isActive }) => (isActive ? 'nav__link is-active' : 'nav__link')}>
+              Leaders
+            </NavLink>
             <NavLink to="/account" className={({ isActive }) => (isActive ? 'nav__link is-active' : 'nav__link')}>
               Favourites{following.length > 0 ? ` (${following.length})` : ''}
             </NavLink>

@@ -128,10 +128,10 @@ export default function TablePage() {
                     <tr key={row.team.id} className={rowClasses} title={row.qualification ?? ''}>
                       <td className="table__pos">{row.position}</td>
                       <td>
-                        <div className="table__team">
+                        <Link to={`/?club=${encodeURIComponent(String(row.team.id))}`} className="table__team">
                           <TeamBadge team={row.team} size={24} />
                           <span>{row.team.name}</span>
-                        </div>
+                        </Link>
                       </td>
                       <td className="table__fav">
                         <button

@@ -203,6 +203,27 @@ export interface StandingsResponse {
   rows: StandingsRow[];
 }
 
+export interface SeasonLeaderPlayer {
+  rank: number;
+  name: string;
+  teamName?: string;
+  teamLogo?: string;
+  value: number;
+  summary: string;
+}
+
+export interface SeasonLeaderCategory {
+  name: string;
+  players: SeasonLeaderPlayer[];
+}
+
+export interface LeadersResponse {
+  provider: ProviderName;
+  league: League;
+  seasonName?: string;
+  categories: SeasonLeaderCategory[];
+}
+
 export interface HealthResponse {
   ok: boolean;
   provider: ProviderName;
