@@ -270,8 +270,8 @@ async function runLocalAgent(
   const actions: AgentAction[] = [];
 
   const CLUB_ALIASES: Array<[RegExp, string]> = [
-    [/\bman\s*utd\b|\bman\s*united\b|\bmun\b/i, 'manchester united'],
-    [/\bman\s*city\b|\bmci\b/i, 'manchester city'],
+    [/\bmanchester\s+united\b|\bman\s*utd\b|\bman\s*united\b|\bmun\b/i, 'manchester united'],
+    [/\bmanchester\s+city\b|\bman\s*city\b|\bmci\b|\bmnc\b/i, 'manchester city'],
     [/\bspurs\b|\btottenham\b/i, 'tottenham'],
     [/\bwolves\b|\bwolverhampton\b/i, 'wolverhampton'],
     [/\bgunners\b|\barsenal\b/i, 'arsenal'],
@@ -435,6 +435,15 @@ async function runLocalAgent(
     };
 
     const clubMatches = allMatches.filter(matchesClub);
+
+    if (matchedAlias && clubMatches.length === 0) {
+      return {
+        reply: `No Premier League fixtures found for ${matchedAlias} in the current schedule window.`,
+        toolsUsed,
+        actions: [{ label: 'Browse Matches →', to: '/' }],
+        mode: 'local-agent',
+      };
+    }
 
     if (clubMatches.length === 0 && !/\b(match|fixture|next|live|past|upcoming|score|save|keeper)\b/i.test(prompt)) {
       const wiki = await searchOpenWeb(prompt);
