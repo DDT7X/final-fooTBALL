@@ -10,6 +10,7 @@ const MatchesPage = lazy(() => import('./pages/MatchesPage'));
 const MatchDetailPage = lazy(() => import('./pages/MatchDetailPage'));
 const TablePage = lazy(() => import('./pages/TablePage'));
 const LeadersPage = lazy(() => import('./pages/LeadersPage'));
+const ComparePage = lazy(() => import('./pages/ComparePage'));
 const AccountPage = lazy(() => import('./pages/AccountPage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 
@@ -47,6 +48,7 @@ function AppRoutes() {
         <Route path="/" element={<MatchesPage />} />
         <Route path="/table" element={<TablePage />} />
         <Route path="/leaders" element={<LeadersPage />} />
+        <Route path="/compare" element={<ComparePage />} />
         <Route path="/match/:id" element={<MatchDetailPage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

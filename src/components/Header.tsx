@@ -33,6 +33,9 @@ export default function Header() {
             <NavLink to="/leaders" className={({ isActive }) => (isActive ? 'nav__link is-active' : 'nav__link')}>
               Leaders
             </NavLink>
+            <NavLink to="/compare" className={({ isActive }) => (isActive ? 'nav__link is-active' : 'nav__link')}>
+              Compare
+            </NavLink>
           </nav>
         ) : null}
 
