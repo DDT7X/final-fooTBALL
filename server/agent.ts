@@ -329,8 +329,17 @@ async function runLocalAgent(
     }
   }
 
-  // 1. Position / Table / Standings query (supports specific team position!)
-  if (q.includes('position') || q.includes('rank') || q.includes('table') || q.includes('standing') || q.includes('title') || q.includes('relegation')) {
+  // 1. Position / Points / Table / Standings query
+  if (
+    q.includes('position') ||
+    q.includes('rank') ||
+    q.includes('point') ||
+    q.includes('pts') ||
+    q.includes('table') ||
+    q.includes('standing') ||
+    q.includes('title') ||
+    q.includes('relegation')
+  ) {
     const standings = await provider.getStandings();
     toolsUsed.push('get_standings');
     actions.push({ label: 'View Full Table →', to: '/table' });
@@ -360,12 +369,31 @@ async function runLocalAgent(
   // 2. Season Top Scorer / Assists query
   if (
     (q.includes('top') && (q.includes('scorer') || q.includes('assist'))) ||
+    q.includes('most assists') ||
+    q.includes('most goals') ||
     q.includes('golden boot') ||
     q.includes('leader')
   ) {
     const leaders = await provider.getLeaders();
     toolsUsed.push('get_leaders');
     actions.push({ label: 'View Season Leaders →', to: '/leaders' });
+
+    if (q.includes('assist')) {
+      const assists = leaders.categories.find((c) => c.name.toLowerCase().includes('assist'))?.players.slice(0, 3) ?? [];
+      const top = assists[0];
+      const rest = assists.slice(1).map((p) => `${p.name} (${p.value})`).join(' and ');
+      return {
+        reply: top
+          ? rest
+            ? `${top.name} leads the Premier League in assists with ${top.value}, followed by ${rest}.`
+            : `${top.name} leads in assists with ${top.value}.`
+          : 'Assist stats are unavailable right now.',
+        toolsUsed,
+        actions,
+        mode: 'local-agent',
+      };
+    }
+
     const goals = leaders.categories.find((c) => c.name.toLowerCase().includes('goal'))?.players.slice(0, 3) ?? [];
     const top = goals[0];
     const rest = goals.slice(1).map((p) => `${p.name} (${p.value})`).join(' and ');
@@ -388,13 +416,23 @@ async function runLocalAgent(
     const allMatches = await provider.getMatches();
     toolsUsed.push('get_matches');
 
-    const matchesClub = (m: { home: { name: string; shortName: string }; away: { name: string; shortName: string } }) =>
-      matchedAlias
+    const matchedClubs = CLUB_ALIASES.filter(([re]) => re.test(prompt)).map(([, name]) => name);
+    const matchesClub = (m: { home: { name: string; shortName: string }; away: { name: string; shortName: string } }) => {
+      if (matchedClubs.length >= 2) {
+        const h = m.home.name.toLowerCase();
+        const a = m.away.name.toLowerCase();
+        return (
+          (h.includes(matchedClubs[0]) && a.includes(matchedClubs[1])) ||
+          (h.includes(matchedClubs[1]) && a.includes(matchedClubs[0]))
+        );
+      }
+      return matchedAlias
         ? m.home.name.toLowerCase().includes(matchedAlias) || m.away.name.toLowerCase().includes(matchedAlias)
         : q.includes(m.home.name.toLowerCase()) ||
           q.includes(m.away.name.toLowerCase()) ||
           q.includes(m.home.shortName.toLowerCase()) ||
           q.includes(m.away.shortName.toLowerCase());
+    };
 
     const clubMatches = allMatches.filter(matchesClub);
 
